@@ -4,6 +4,7 @@ from rest_framework import generics, status
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from users.permissions import IsClient
 
 from .models import Appointment
 from .serializers import AppointmentCreateSerializer, AppointmentSerializer
@@ -12,7 +13,7 @@ from .services import BookingError, cancel_appointment, create_appointment
 
 class MyAppointmentsView(generics.ListAPIView):
     serializer_class = AppointmentSerializer
-    permission_classes = [IsAuthenticated]  # noqa: RUF012
+    permission_classes = [IsAuthenticated, IsClient]  # noqa: RUF012
 
     def get_queryset(self):
         return (
@@ -22,7 +23,7 @@ class MyAppointmentsView(generics.ListAPIView):
 
 
 class AppointmentCreateView(APIView):
-    permission_classes = [IsAuthenticated]  # noqa: RUF012
+    permission_classes = [IsAuthenticated, IsClient]  # noqa: RUF012
 
     def post(self, request):
         serializer = AppointmentCreateSerializer(data=request.data)
@@ -45,7 +46,7 @@ class AppointmentCreateView(APIView):
 
 
 class AppointmentCancelView(APIView):
-    permission_classes = [IsAuthenticated]  # noqa: RUF012
+    permission_classes = [IsAuthenticated, IsClient]  # noqa: RUF012
 
     def post(self, request, pk):
         appointment = get_object_or_404(Appointment, pk=pk, client=request.user)
