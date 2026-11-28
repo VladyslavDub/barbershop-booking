@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from catalog.models import MasterProfile
 from django.db import transaction
 from django.utils import timezone
@@ -5,6 +7,7 @@ from scheduling.services import get_available_slots
 
 from .models import Appointment
 
+CANCELLATION_DEADLINE_HOURS = 2
 
 class BookingError(Exception):
     """Raised when an appointment cannot be created."""
@@ -32,3 +35,16 @@ def create_appointment(*, client, master_id, service, start_datetime):
             service=service,
             start_datetime=start_datetime,
         )
+
+def cancel_appointment(*, appointment, user):
+    if appointment.client_id != user.id:
+        raise BookingError("This is not your appointment")  # не твій запис (на практиці view віддасть 404 раніше)
+    if appointment.status != Appointment.Status.CONFIRMED:
+        raise BookingError("You cannot cancel this appointment")  # запис не можна скасувати
+    deadline = appointment.start_datetime - timedelta(hours=CANCELLATION_DEADLINE_HOURS)
+    if timezone.now() > deadline:
+        raise BookingError("Too late to cancel")
+    appointment.status = Appointment.Status.CANCELLED
+    appointment.cancelled_at = timezone.now()
+    appointment.save(update_fields=["status", "cancelled_at"])
+    return appointment    
