@@ -1,13 +1,21 @@
+from datetime import date, datetime, timedelta
+
 from catalog.models import Service
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from rest_framework import generics, status
+from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from users.permissions import IsClient
+from users.permissions import IsClient, IsMaster
 
 from .models import Appointment
-from .serializers import AppointmentCreateSerializer, AppointmentSerializer
+from .serializers import (
+    AppointmentCreateSerializer,
+    AppointmentSerializer,
+    MasterAppointmentSerializer,
+)
 from .services import BookingError, cancel_appointment, create_appointment
 
 
@@ -55,3 +63,31 @@ class AppointmentCancelView(APIView):
         except BookingError as e:
             return Response({"detail": str(e)}, status=status.HTTP_400_BAD_REQUEST)
         return Response(AppointmentSerializer(appointment).data)
+
+
+class MasterScheduleView(APIView):
+    permission_classes = [IsAuthenticated, IsMaster]  # noqa: RUF012
+
+    def get(self, request):
+        date_str = request.query_params.get("date")
+        if not date_str:
+            raise ValidationError("Date parameter is required")
+        try:
+            day = date.fromisoformat(date_str)
+        except ValueError:
+            raise ValidationError("Wrong date format")
+
+        tz = timezone.get_current_timezone()
+        day_start = timezone.make_aware(datetime.combine(day, datetime.min.time()), tz)
+        day_end = day_start + timedelta(days=1)
+
+        appointments = (
+            Appointment.objects.filter(
+                master__user=request.user,
+                start_datetime__gte=day_start,
+                start_datetime__lt=day_end,
+            )
+            .select_related("client", "service")
+            .order_by("start_datetime")
+        )
+        return Response(MasterAppointmentSerializer(appointments, many=True).data)
