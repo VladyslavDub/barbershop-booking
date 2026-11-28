@@ -1,11 +1,17 @@
-from datetime import date
+import profile
+from datetime import date, timezone
 
 from catalog.models import MasterProfile, Service
 from django.shortcuts import get_object_or_404
-from rest_framework import status
+from rest_framework import generics, status
+from rest_framework.exceptions import ValidationError
+from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
+from users.permissions import IsMaster
 
+from .models import WorkingHours
+from .serializers import WorkingHoursSerializer
 from .services import get_available_slots
 
 
@@ -38,4 +44,26 @@ class AvailableSlotsView(APIView):
             )
 
         slots = get_available_slots(master, service, day)
-        return Response([s.strftime("%H:%M") for s in slots])
+        return Response([timezone.localtime(s).strftime("%H:%M") for s in slots])
+
+
+class MyWorkingHoursListCreateView(generics.ListCreateAPIView):
+    serializer_class = WorkingHoursSerializer
+    permission_classes = [IsAuthenticated, IsMaster]  # noqa: RUF012
+
+    def get_queryset(self):
+        return WorkingHours.objects.filter(master__user=self.request.user)
+
+    def perform_create(self, serializer):
+        profile = getattr(self.request.user, "master_profile", None)
+        if profile is None:
+            raise ValidationError("Master profile does not exist")
+        serializer.save(master=profile)
+
+
+class MyWorkingHoursDetailView(generics.RetrieveUpdateDestroyAPIView):
+    serializer_class = WorkingHoursSerializer
+    permission_classes = [IsAuthenticated, IsMaster]  # noqa: RUF012
+
+    def get_queryset(self):
+        return WorkingHours.objects.filter(master__user=self.request.user)
