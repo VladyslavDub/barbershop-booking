@@ -5,6 +5,7 @@ from django.urls import include, path
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    path('api/', include('catalog.urls'))
+    path('api/', include('catalog.urls')),
+    path('api/', include('scheduling.urls')),     
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
