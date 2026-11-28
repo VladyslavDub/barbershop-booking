@@ -1,7 +1,7 @@
 from rest_framework import generics
 
-from .models import Service
-from .serializers import ServiceSerializer
+from .models import MasterProfile, Service
+from .serializers import MasterSerializer, ServiceSerializer
 
 
 class ServiceListView(generics.ListAPIView):
@@ -9,3 +9,14 @@ class ServiceListView(generics.ListAPIView):
 
     def get_queryset(self):
         return Service.objects.filter(is_active=True)
+
+
+class MasterListView(generics.ListAPIView):
+    serializer_class = MasterSerializer
+
+    def get_queryset(self):
+        return (
+            MasterProfile.objects.filter(is_active=True)
+            .select_related("user")
+            .prefetch_related("services")
+        )
