@@ -8,5 +8,6 @@ urlpatterns = [
     path('api/', include('catalog.urls')),
     path('api/', include('scheduling.urls')),
     path('api/', include('users.urls')),
+    path('api/', include('bookings.urls')),
 ] + static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
 
