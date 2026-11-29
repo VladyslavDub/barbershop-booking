@@ -13,3 +13,10 @@ class RegisterSerializer(serializers.ModelSerializer):
 
     def create(self, validated_data):
         return User.objects.create_user(**validated_data)
+
+class AdminClientSerializer(serializers.ModelSerializer):
+    appointments_count = serializers.IntegerField(read_only=True)
+    class Meta:
+        model = User
+        fields = ["id", "email", "first_name", "last_name", "phone", "is_active", "date_joined", "appointments_count"]  # noqa: RUF012
+        read_only_fields = ["id", "email", "first_name", "last_name", "phone", "date_joined", "appointments_count"]  # noqa: RUF012

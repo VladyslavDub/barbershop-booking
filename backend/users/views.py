@@ -1,10 +1,13 @@
-from rest_framework import generics, status
+from django.db.models import Count
+from rest_framework import filters, generics, mixins, status, viewsets
 from rest_framework.authtoken.models import Token
 from rest_framework.authtoken.views import ObtainAuthToken
-from rest_framework.permissions import AllowAny
+from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
-from .serializers import RegisterSerializer
+from .models import User
+from .permissions import IsAdminRole
+from .serializers import AdminClientSerializer, RegisterSerializer
 
 
 class RegisterView(generics.CreateAPIView):
@@ -19,3 +22,22 @@ class RegisterView(generics.CreateAPIView):
         data = serializer.data
         data["token"] = token.key
         return Response(data, status=status.HTTP_201_CREATED)
+
+class AdminClientViewSet(
+    mixins.ListModelMixin,
+    mixins.RetrieveModelMixin,
+    mixins.UpdateModelMixin,
+    viewsets.GenericViewSet,
+):
+    serializer_class = AdminClientSerializer
+    permission_classes = [IsAuthenticated, IsAdminRole]  # noqa: RUF012
+    filter_backends = [filters.SearchFilter]  # noqa: RUF012
+    search_fields = ["email", "first_name", "last_name", "phone"]  # noqa: RUF012
+    http_method_names = ["get", "patch", "head", "options"]  # noqa: RUF012
+
+    def get_queryset(self):
+        return (
+            User.objects.filter(role=User.Role.CLIENT)
+            .annotate(appointments_count=Count("appointments"))
+            .order_by("-date_joined")
+        )
