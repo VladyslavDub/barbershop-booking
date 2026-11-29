@@ -8,8 +8,9 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from users.permissions import IsClient, IsMaster
+from users.permissions import IsAdminRole, IsClient, IsMaster
 
+from .analytics import get_dashboard_stats
 from .models import Appointment
 from .serializers import (
     AppointmentCreateSerializer,
@@ -91,3 +92,23 @@ class MasterScheduleView(APIView):
             .order_by("start_datetime")
         )
         return Response(MasterAppointmentSerializer(appointments, many=True).data)
+
+
+class AdminDashboardView(APIView):
+    permission_classes = [IsAuthenticated, IsAdminRole]  # noqa: RUF012
+
+    def get(self, request):
+        today = timezone.localdate()
+
+        date_from_str = request.query_params.get("date_from")
+        date_to_str = request.query_params.get("date_to")
+
+        try:
+            day_from = date.fromisoformat(date_from_str) if date_from_str else today.replace(day=1)
+            day_to = date.fromisoformat(date_to_str) if date_to_str else today
+        except ValueError:
+            raise ValidationError("Invalid date format, use YYYY-MM-DD") from None
+
+        if day_from > day_to:
+            raise ValidationError("date_from cannot be after date_to")
+        return Response(get_dashboard_stats(day_from, day_to))
