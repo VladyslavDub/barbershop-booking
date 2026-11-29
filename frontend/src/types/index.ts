@@ -53,3 +53,12 @@ export interface WorkingHours {
   start_time: string
   end_time: string
 }
+
+export interface DashboardStats {
+  period: {from: string, to: string}
+  appointments_total: number
+  appointments_by_status: Record<string, number>
+  revenue: string
+  top_services: {name: string, count: number}[]
+  top_masters: {name: string, count: number}[]
+}
