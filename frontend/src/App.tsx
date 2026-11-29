@@ -12,6 +12,8 @@ import RegisterPage from './pages/RegisterPage'
 import ServicesPage from './pages/ServicesPage'
 import AdminDashboardPage from './pages/admin/AdminDashboardPage'
 import AdminServicesPage from './pages/admin/AdminServicesPage'
+import AdminMastersPage from './pages/admin/AdminMastersPage'
+
 
 
 function App() {
@@ -36,6 +38,7 @@ function App() {
         <Route element={<RequireAuth roles={['admin']} />}>
           <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
           <Route path="/admin/services" element={<AdminServicesPage />} />
+          <Route path="/admin/masters" element={<AdminMastersPage />} />
         </Route>
       </Route>
     </Routes>
