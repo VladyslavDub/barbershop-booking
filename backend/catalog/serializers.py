@@ -1,4 +1,7 @@
+from django.contrib.auth.password_validation import validate_password
+from django.db import transaction
 from rest_framework import serializers
+from users.models import User
 
 from .models import MasterProfile, Service
 
@@ -33,3 +36,41 @@ class AdminServiceSerializer(serializers.ModelSerializer):
         if value <= 0:
             raise serializers.ValidationError("Duration must be positive")
         return value
+
+
+class AdminMasterCreateSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    password = serializers.CharField(write_only=True, validators=[validate_password])
+    first_name = serializers.CharField(max_length=150)
+    last_name = serializers.CharField(max_length=150, required=False, allow_blank=True)
+    phone = serializers.CharField(max_length=20, required=False, allow_blank=True)
+    bio = serializers.CharField(required=False, allow_blank=True)
+    services = serializers.PrimaryKeyRelatedField(
+        queryset=Service.objects.all(), many=True, required=False
+    )
+
+    def validate_email(self, value):
+        if User.objects.filter(email__iexact=value).exists():
+            raise serializers.ValidationError("Email is already taken")
+        return value
+
+    @transaction.atomic
+    def create(self, validated_data):
+        services = validated_data.pop("services", [])
+        bio = validated_data.pop("bio", "")
+        user = User.objects.create_user(
+            role=User.Role.MASTER,
+            **validated_data,
+        )
+        profile = MasterProfile.objects.create(user=user, bio=bio)
+        profile.services.set(services)
+        return profile
+
+class AdminMasterUpdateSerializer(serializers.ModelSerializer):
+    services = serializers.PrimaryKeyRelatedField(
+        queryset=Service.objects.all(), many=True, required=False
+    )
+
+    class Meta:
+        model = MasterProfile
+        fields = ["bio", "photo", "services", "is_active"]  # noqa: RUF012
