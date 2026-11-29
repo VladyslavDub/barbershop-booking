@@ -19,6 +19,7 @@ export default function Layout() {
                 {user.role === 'master' && <Link to="/master/schedule">My schedule</Link>}
                 {user.role === 'master' && <Link to="/master/hours">Working hours</Link>}
                 {user.role === 'admin' && <Link to="/admin/dashboard">Dashboard</Link>}
+                {user.role === 'admin' && <Link to="/admin/services">Services</Link>}
                 <span className="text-sm text-gray-500">{user.email}</span>
                 <button onClick={logout} className="underline">Log out</button>
               </>
