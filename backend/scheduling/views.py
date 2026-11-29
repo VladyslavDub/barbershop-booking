@@ -1,4 +1,3 @@
-import profile
 from datetime import date, timezone
 
 from catalog.models import MasterProfile, Service
