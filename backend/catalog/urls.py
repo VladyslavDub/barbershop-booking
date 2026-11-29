@@ -1,8 +1,13 @@
-from django.urls import path
+from django.urls import include, path
+from rest_framework.routers import DefaultRouter
 
-from .views import MasterListView, ServiceListView
+from .views import AdminServiceViewSet, MasterListView, ServiceListView
+
+router = DefaultRouter()
+router.register("admin/services", AdminServiceViewSet, basename="admin-service")
 
 urlpatterns = [
     path("services/", ServiceListView.as_view(), name="service-list"),
     path("masters/", MasterListView.as_view(), name="master-list"),
+    path("", include(router.urls)),
 ]
