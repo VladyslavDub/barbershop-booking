@@ -6,11 +6,35 @@ A full-stack web application for a barbershop: clients browse services and maste
 
 ## Screenshots
 
-<!-- Replace with real screenshots stored in docs/screenshots/ -->
+![Home page](docs/screenshots/home.png)
 
-| Booking flow | Clients schedule | Admin dashboard |
+### Client
+
+| Booking flow | My appointments |
+|---|---|
+| ![Booking flow](docs/screenshots/booking.png) | ![My appointments](docs/screenshots/my-appointments.png) |
+| **Masters** | **Mobile** |
+| ![Masters](docs/screenshots/masters.png) | <img src="docs/screenshots/mobile-home.png" alt="Mobile home" width="49%"> <img src="docs/screenshots/mobile-booking.png" alt="Mobile booking" width="49%"> |
+
+### Master
+
+| Daily schedule | Working hours |
+|---|---|
+| ![Master schedule](docs/screenshots/master-schedule.png) | ![Working hours](docs/screenshots/master-hours.png) |
+
+### Admin
+
+| Dashboard | Clients |
+|---|---|
+| ![Admin dashboard](docs/screenshots/dashboard.png) | ![Clients](docs/screenshots/clients.png) |
+| **Services** | |
+| ![Admin services](docs/screenshots/admin-services.png) | |
+
+### Languages (EN / CS / UK / RU)
+
+| Czech | Ukrainian | Russian |
 |---|---|---|
-| ![Booking](docs/screenshots/booking.png) | ![Clients](docs/screenshots/clients.png) | ![Dashboard](docs/screenshots/dashboard.png) |
+| ![Booking in Czech](docs/screenshots/booking-cs.png) | ![Dashboard in Ukrainian](docs/screenshots/dashboard-uk.png) | ![Home in Russian](docs/screenshots/home-ru.png) |
 
 ## Features
 
@@ -30,6 +54,13 @@ A full-stack web application for a barbershop: clients browse services and maste
 - Services: create, edit, disable
 - Masters: create (user and profile in one request), assign services, disable
 - Clients: search, block and unblock
+
+### UI
+- Dark theme with a brass accent, Playfair Display + Inter typography
+- Responsive layout from 375 px phones to desktop, mobile menu
+- Four interface languages: English, Czech, Ukrainian and Russian. The language is picked from the device settings on the first visit and can be switched in the header (the choice is remembered)
+- Prices in Czech crowns (Kč), dates and numbers formatted for the selected language
+- Loading skeletons, empty states and accessible focus styles
 
 ## Tech stack
 
@@ -77,9 +108,11 @@ barbershop-booking/
     └── src/
         ├── api/         # API client (cookies + CSRF) and endpoint functions
         ├── auth/        # AuthContext
-        ├── components/  # Layout, RequireAuth
+        ├── components/  # Layout, RequireAuth, shared UI (cards, badges, icons)
+        ├── i18n/        # translations (en, cs, uk, ru) and the language provider
         ├── pages/       # client, master and admin/ pages
-        └── types/       # TypeScript types of API responses
+        ├── types/       # TypeScript types of API responses
+        └── utils/       # small formatting helpers
 ```
 
 ## Getting started
@@ -171,7 +204,8 @@ The suite covers slot calculation, booking and cancellation rules, double-bookin
 - [ ] Email notifications (booking confirmation, reminders)
 - [ ] Production deployment with HTTPS
 - [ ] Frontend tests
-- [ ] Mobile navigation and UI polish
+- [x] Mobile navigation and UI polish
+- [x] Interface languages: English, Czech, Ukrainian, Russian
 
 ## Author
 
