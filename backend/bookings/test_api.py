@@ -108,7 +108,7 @@ def test_dashboard_revenue_counts_only_completed(api, master, service, client_us
 
     assert response.status_code == 200
     assert response.data["appointments_total"] == 2
-    assert Decimal(response.data["revenue"]) == Decimal("400")
+    assert Decimal(response.data["revenue"]) == Decimal("400")  # noqa: FURB157
 
 
 def test_dashboard_rejects_reversed_dates(api, admin_user):

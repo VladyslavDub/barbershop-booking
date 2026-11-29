@@ -1,8 +1,8 @@
 from datetime import date
 
 import pytest
-
 from bookings.models import Appointment
+
 from scheduling.services import get_available_slots
 
 MONDAY = date(2030, 1, 7)

@@ -1,11 +1,11 @@
 from datetime import timedelta
 
 import pytest
+from catalog.models import Service
 from django.utils import timezone
 
 from bookings.models import Appointment
 from bookings.services import BookingError, cancel_appointment, create_appointment
-from catalog.models import Service
 
 pytestmark = pytest.mark.django_db
 
