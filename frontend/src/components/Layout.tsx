@@ -8,14 +8,15 @@ export default function Layout() {
   return (
     <div className="min-h-screen">
       <header className="border-b">
-        <nav className="mx-auto flex max-w-3xl items-center gap-6 p-4">
+        <nav className="mx-auto flex max-w-5xl items-center gap-6 whitespace-nowrap p-4">
           <Link to="/" className="font-bold">Barbershop</Link>
           <Link to="/masters">Masters</Link>
           <Link to="/book">Book</Link>
           <div className="ml-auto flex items-center gap-4">
             {!loading && (user ? (
               <>
-                <Link to="/my-appointments">My appointments</Link>
+                {user.role === 'client' && <Link to="/my-appointments">My appointments</Link>}
+                {user.role === 'master' && <Link to="/master/schedule">My schedule</Link>}
                 <span className="text-sm text-gray-500">{user.email}</span>
                 <button onClick={logout} className="underline">Log out</button>
               </>

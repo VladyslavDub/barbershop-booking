@@ -35,3 +35,14 @@ export interface Appointment {
   status: 'confirmed' | 'completed' | 'cancelled' | 'no_show'
   price_at_booking: string
 }
+
+export interface MasterAppointment {
+  id: number
+  client_name: string
+  client_phone: string
+  service_name: string
+  start_datetime: string
+  end_datetime: string
+  status: 'confirmed' | 'completed' | 'cancelled' | 'no_show'
+  notes: string
+}
