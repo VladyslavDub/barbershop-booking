@@ -46,3 +46,10 @@ export interface MasterAppointment {
   status: 'confirmed' | 'completed' | 'cancelled' | 'no_show'
   notes: string
 }
+
+export interface WorkingHours {
+  id: number
+  weekday: number
+  start_time: string
+  end_time: string
+}
