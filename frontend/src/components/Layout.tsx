@@ -15,6 +15,7 @@ export default function Layout() {
           <div className="ml-auto flex items-center gap-4">
             {!loading && (user ? (
               <>
+                <Link to="/my-appointments">My appointments</Link>
                 <span className="text-sm text-gray-500">{user.email}</span>
                 <button onClick={logout} className="underline">Log out</button>
               </>
