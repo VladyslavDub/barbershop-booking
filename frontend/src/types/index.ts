@@ -71,3 +71,14 @@ export interface AdminMaster extends Master {
   email: string
   is_active: boolean
 }
+
+export interface AdminClient {
+  id: number
+  email: string
+  first_name: string
+  last_name: string
+  phone: string
+  is_active: boolean
+  date_joined: string
+  appointments_count: number
+}
