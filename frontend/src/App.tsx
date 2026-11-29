@@ -13,6 +13,8 @@ import ServicesPage from './pages/ServicesPage'
 import AdminDashboardPage from './pages/admin/AdminDashboardPage'
 import AdminServicesPage from './pages/admin/AdminServicesPage'
 import AdminMastersPage from './pages/admin/AdminMastersPage'
+import AdminClientsPage from './pages/admin/AdminClientsPage'
+
 
 
 
@@ -39,6 +41,7 @@ function App() {
           <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
           <Route path="/admin/services" element={<AdminServicesPage />} />
           <Route path="/admin/masters" element={<AdminMastersPage />} />
+          <Route path="/admin/clients" element={<AdminClientsPage />} />
         </Route>
       </Route>
     </Routes>

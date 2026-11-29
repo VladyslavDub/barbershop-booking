@@ -8,7 +8,7 @@ export default function Layout() {
   return (
     <div className="min-h-screen">
       <header className="border-b">
-        <nav className="mx-auto flex max-w-5xl items-center gap-6 whitespace-nowrap p-4">
+        <nav className="mx-auto flex max-w-6xl items-center gap-6 whitespace-nowrap p-4">
           <Link to="/" className="font-bold">Barbershop</Link>
           <Link to="/masters">Masters</Link>
           <Link to="/book">Book</Link>
@@ -21,6 +21,7 @@ export default function Layout() {
                 {user.role === 'admin' && <Link to="/admin/dashboard">Dashboard</Link>}
                 {user.role === 'admin' && <Link to="/admin/services">Services</Link>}
                 {user.role === 'admin' && <Link to="/admin/masters">Masters</Link>}
+                {user.role === 'admin' && <Link to="/admin/clients">Clients</Link>}
                 <span className="text-sm text-gray-500">{user.email}</span>
                 <button onClick={logout} className="underline">Log out</button>
               </>
