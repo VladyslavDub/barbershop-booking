@@ -44,3 +44,33 @@ def test_long_service_needs_enough_room(master, service, monday_hours):
     service.save()
     # 10:00-12:00, послуга 60 хв: останній старт 11:00
     assert labels(get_available_slots(master, service, MONDAY)) == ["10:00", "10:30", "11:00"]
+
+def test_working_hours_without_master_profile_returns_400(api, db):
+    from users.models import User
+
+    user = User.objects.create_user(
+        email="noprofile@test.com", password="StrongPass123!", role=User.Role.MASTER
+    )
+    api.force_authenticate(user=user)
+
+    response = api.post(
+        "/api/master/working-hours/",
+        {"weekday": 1, "start_time": "10:00", "end_time": "12:00"},
+        format="json",
+    )
+    assert response.status_code == 400
+
+def test_working_hours_overlap_rejected(api, master):
+    from datetime import time
+
+    from scheduling.models import WorkingHours
+
+    WorkingHours.objects.create(master=master, weekday=1, start_time=time(10), end_time=time(14))
+    api.force_authenticate(user=master.user)
+
+    response = api.post(
+        "/api/master/working-hours/",
+        {"weekday": 1, "start_time": "12:00", "end_time": "16:00"},
+        format="json",
+    )
+    assert response.status_code == 400
