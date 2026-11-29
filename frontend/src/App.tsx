@@ -4,11 +4,12 @@ import Layout from './components/Layout'
 import RequireAuth from './components/RequireAuth'
 import BookingPage from './pages/BookingPage'
 import LoginPage from './pages/LoginPage'
+import MasterHoursPage from './pages/MasterHoursPage'
+import MasterSchedulePage from './pages/MasterSchedulePage'
 import MastersPage from './pages/MastersPage'
 import MyAppointmentsPage from './pages/MyAppointmentsPage'
 import RegisterPage from './pages/RegisterPage'
 import ServicesPage from './pages/ServicesPage'
-import MasterSchedulePage from './pages/MasterSchedulePage'
 
 function App() {
   return (
@@ -19,11 +20,14 @@ function App() {
         <Route path="/book" element={<BookingPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
-        <Route element={<RequireAuth />}>
-        <Route path="/my-appointments" element={<MyAppointmentsPage />} />
-        <Route element={<RequireAuth roles={['master']} />}>
-        <Route path="/master/schedule" element={<MasterSchedulePage />} />
+
+        <Route element={<RequireAuth roles={['client']} />}>
+          <Route path="/my-appointments" element={<MyAppointmentsPage />} />
         </Route>
+
+        <Route element={<RequireAuth roles={['master']} />}>
+          <Route path="/master/schedule" element={<MasterSchedulePage />} />
+          <Route path="/master/hours" element={<MasterHoursPage />} />
         </Route>
       </Route>
     </Routes>
