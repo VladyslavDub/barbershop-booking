@@ -7,6 +7,9 @@ import {
   updateAdminMaster,
 } from '../../api/admin'
 import { errorText } from '../../api/errors'
+import { Avatar, EmptyState, ErrorAlert, Icon, PageHeader, SkeletonList } from '../../components/ui'
+import { useI18n } from '../../i18n/context'
+import type { TranslationKey } from '../../i18n/translations'
 import type { AdminMaster, AdminService } from '../../types'
 
 const EMPTY_FORM = {
@@ -18,7 +21,17 @@ const EMPTY_FORM = {
   bio: '',
 }
 
+const FIELDS: { key: keyof typeof EMPTY_FORM; label: TranslationKey; type?: string; required?: boolean }[] = [
+  { key: 'first_name', label: 'auth.firstName', required: true },
+  { key: 'last_name', label: 'auth.lastName' },
+  { key: 'email', label: 'auth.email', type: 'email', required: true },
+  { key: 'password', label: 'auth.password', type: 'password', required: true },
+  { key: 'phone', label: 'auth.phone' },
+  { key: 'bio', label: 'adminMasters.bio' },
+]
+
 export default function AdminMastersPage() {
+  const { t } = useI18n()
   const [masters, setMasters] = useState<AdminMaster[]>([])
   const [services, setServices] = useState<AdminService[]>([])
   const [loading, setLoading] = useState(true)
@@ -33,8 +46,9 @@ export default function AdminMastersPage() {
         setMasters(m)
         setServices(s.filter((x) => x.is_active))
       })
-      .catch(() => setError('Failed to load data'))
+      .catch(() => setError(t('adminMasters.loadError')))
       .finally(() => setLoading(false))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once
   }, [])
 
   function update(field: keyof typeof EMPTY_FORM) {
@@ -63,69 +77,122 @@ export default function AdminMastersPage() {
   }
 
   async function handleToggle(master: AdminMaster) {
-  setError(null)
-  try {
-    await updateAdminMaster(master.id, { is_active: !master.is_active })
-    setMasters(await getAdminMasters())
-  } catch (err) {
-    setError(errorText(err))
+    setError(null)
+    try {
+      await updateAdminMaster(master.id, { is_active: !master.is_active })
+      setMasters(await getAdminMasters())
+    } catch (err) {
+      setError(errorText(err))
+    }
   }
-}
-
-  if (loading) return <p className="p-8">Loading...</p>
 
   return (
-    <div className="mx-auto max-w-3xl p-8">
-      <h1 className="mb-6 text-3xl font-bold">Masters</h1>
+    <div className="page">
+      <PageHeader eyebrow={t('nav.adminPanel')} title={t('nav.masters')} subtitle={t('adminMasters.subtitle')} />
 
-      <form onSubmit={handleCreate} className="mb-8 grid grid-cols-2 gap-3 rounded-lg border p-4">
-        <input required type="email" placeholder="Email" value={form.email} onChange={update('email')} className="rounded border p-2" />
-        <input required type="password" placeholder="Password" value={form.password} onChange={update('password')} className="rounded border p-2" />
-        <input required placeholder="First name" value={form.first_name} onChange={update('first_name')} className="rounded border p-2" />
-        <input placeholder="Last name" value={form.last_name} onChange={update('last_name')} className="rounded border p-2" />
-        <input placeholder="Phone" value={form.phone} onChange={update('phone')} className="rounded border p-2" />
-        <input placeholder="Bio" value={form.bio} onChange={update('bio')} className="rounded border p-2" />
+      <div className="grid gap-6 lg:grid-cols-[400px_1fr]">
+        <form onSubmit={handleCreate} className="card space-y-4 p-6 lg:sticky lg:top-36 lg:self-start">
+          <h2 className="font-semibold">{t('adminMasters.new')}</h2>
+          <div className="grid grid-cols-2 gap-3">
+            {FIELDS.map((f) => (
+              <div key={f.key}>
+                <label htmlFor={`m-${f.key}`} className="label">{t(f.label)}</label>
+                <input
+                  id={`m-${f.key}`}
+                  type={f.type ?? 'text'}
+                  required={f.required}
+                  value={form[f.key]}
+                  onChange={update(f.key)}
+                  className="input"
+                />
+              </div>
+            ))}
+          </div>
 
-        <div className="col-span-2 flex flex-wrap gap-4">
-          {services.map((s) => (
-            <label key={s.id} className="flex items-center gap-2">
-              <input
-                type="checkbox"
-                checked={selected.includes(s.id)}
-                onChange={() => toggleService(s.id)}
-              />
-              {s.name}
-            </label>
-          ))}
-        </div>
-
-        <button type="submit" disabled={submitting} className="col-span-2 rounded bg-black p-2 text-white disabled:opacity-50">
-          {submitting ? 'Creating...' : 'Create master'}
-        </button>
-      </form>
-
-      {error && <p className="mb-4 text-red-600">{error}</p>}
-
-      <ul className="space-y-3">
-        {masters.map((m) => (
-          <li
-            key={m.id}
-            className={`flex items-center justify-between rounded-lg border p-4 ${m.is_active ? '' : 'opacity-50'}`}
-          >
-            <div>
-              <p className="font-semibold">
-                {m.first_name} {m.last_name}
-                {!m.is_active && <span className="ml-2 text-sm uppercase">disabled</span>}
-              </p>
-              <p className="text-sm text-gray-500">{m.email}</p>
-              <p className="text-sm">{m.services.map((s) => s.name).join(', ') || 'No services'}</p>
+          <div>
+            <p className="label">{t('adminMasters.services')}</p>
+            <div className="flex flex-wrap gap-2">
+              {services.map((s) => {
+                const on = selected.includes(s.id)
+                return (
+                  <label
+                    key={s.id}
+                    className={`cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition select-none ${
+                      on
+                        ? 'border-brass-500 bg-brass-500/15 text-brass-300'
+                        : 'border-ink-700 bg-ink-850 text-ink-400 hover:border-ink-600'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={on}
+                      onChange={() => toggleService(s.id)}
+                      className="sr-only"
+                    />
+                    {s.name}
+                  </label>
+                )
+              })}
             </div>
-            <button onClick={() => handleToggle(m)} className="rounded border px-3 py-1 hover:bg-gray-100">
-              {m.is_active ? 'Disable' : 'Enable'}
-            </button>
-          </li>
-        ))}
-      </ul>
+          </div>
+
+          <button type="submit" disabled={submitting} className="btn btn-primary w-full">
+            <Icon name="plus" className="h-4 w-4" />
+            {submitting ? t('common.creating') : t('adminMasters.create')}
+          </button>
+        </form>
+
+        <div>
+          {error && <ErrorAlert>{error}</ErrorAlert>}
+          {loading ? (
+            <SkeletonList count={4} className="h-20" />
+          ) : masters.length === 0 ? (
+            <EmptyState title={t('adminMasters.empty')} hint={t('adminMasters.emptyHint')} />
+          ) : (
+            <ul className="card divide-y divide-ink-700 overflow-hidden">
+              {masters.map((m) => {
+                const name = `${m.first_name} ${m.last_name}`.trim()
+                return (
+                  <li
+                    key={m.id}
+                    className={`flex flex-col gap-3 p-5 transition hover:bg-ink-850 sm:flex-row sm:items-center sm:justify-between ${
+                      m.is_active ? '' : 'opacity-60'
+                    }`}
+                  >
+                    <div className="flex min-w-0 items-center gap-4">
+                      <Avatar name={name} photo={m.photo} size="sm" />
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="font-semibold">{name}</p>
+                          {!m.is_active && <span className="badge border-ink-600 text-ink-400">{t('common.disabled')}</span>}
+                        </div>
+                        <p className="truncate text-sm text-ink-400">{m.email}</p>
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {m.services.length === 0 ? (
+                            <span className="text-xs text-ink-400">{t('adminMasters.noServices')}</span>
+                          ) : (
+                            m.services.map((s) => (
+                              <span key={s.id} className="chip">
+                                {s.name}
+                              </span>
+                            ))
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => handleToggle(m)}
+                      className={`btn btn-sm self-start sm:self-center ${m.is_active ? 'btn-secondary' : 'btn-primary'}`}
+                    >
+                      {m.is_active ? t('common.disable') : t('common.enable')}
+                    </button>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+        </div>
+      </div>
     </div>
   )
 }

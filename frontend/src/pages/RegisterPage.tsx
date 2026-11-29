@@ -3,11 +3,15 @@ import { Link, useNavigate } from 'react-router-dom'
 
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
+import { AuthCard } from '../components/ui'
+import { useI18n } from '../i18n/context'
+import type { TranslationKey } from '../i18n/translations'
 
 type FieldErrors = Record<string, string[]>
 
 export default function RegisterPage() {
   const { register } = useAuth()
+  const { t } = useI18n()
   const navigate = useNavigate()
 
   const [form, setForm] = useState({
@@ -18,7 +22,7 @@ export default function RegisterPage() {
     password: '',
   })
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({})
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<TranslationKey | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
   function update(field: keyof typeof form) {
@@ -38,9 +42,9 @@ export default function RegisterPage() {
       if (err instanceof ApiError && err.status === 400 && err.data) {
         setFieldErrors(err.data as FieldErrors)
       } else if (err instanceof ApiError && err.status === 429) {
-        setError('Too many attempts. Try again in a minute.')
+        setError('auth.tooMany')
       } else {
-        setError('Something went wrong. Please try again.')
+        setError('register.generic')
       }
     } finally {
       setSubmitting(false)
@@ -49,81 +53,102 @@ export default function RegisterPage() {
 
   function renderErrors(field: string) {
     return fieldErrors[field]?.map((msg) => (
-      <p key={msg} className="mt-1 text-sm text-red-600">
+      <p key={msg} className="field-error">
         {msg}
       </p>
     ))
   }
 
+  function inputClass(field: string) {
+    return `input ${fieldErrors[field] ? 'border-red-500/60' : ''}`
+  }
+
   return (
-    <div className="mx-auto max-w-sm p-8">
-      <h1 className="mb-6 text-3xl font-bold">Register</h1>
+    <AuthCard
+      title={t('register.title')}
+      subtitle={t('register.subtitle')}
+      footer={
+        <>
+          {t('register.haveAccount')}{' '}
+          <Link to="/login" className="font-semibold text-brass-400 hover:text-brass-300">
+            {t('nav.login')}
+          </Link>
+        </>
+      }
+    >
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <input
-            required
-            placeholder="First name"
-            value={form.first_name}
-            onChange={update('first_name')}
-            className="w-full rounded border p-2"
-          />
-          {renderErrors('first_name')}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="first_name" className="label">{t('auth.firstName')}</label>
+            <input
+              id="first_name"
+              required
+              autoComplete="given-name"
+              value={form.first_name}
+              onChange={update('first_name')}
+              className={inputClass('first_name')}
+            />
+            {renderErrors('first_name')}
+          </div>
+          <div>
+            <label htmlFor="last_name" className="label">{t('auth.lastName')}</label>
+            <input
+              id="last_name"
+              autoComplete="family-name"
+              value={form.last_name}
+              onChange={update('last_name')}
+              className={inputClass('last_name')}
+            />
+            {renderErrors('last_name')}
+          </div>
         </div>
         <div>
+          <label htmlFor="phone" className="label">{t('auth.phone')}</label>
           <input
-            placeholder="Last name"
-            value={form.last_name}
-            onChange={update('last_name')}
-            className="w-full rounded border p-2"
-          />
-          {renderErrors('last_name')}
-        </div>
-        <div>
-          <input
+            id="phone"
             type="tel"
-            placeholder="Phone"
+            autoComplete="tel"
+            placeholder="+380..."
             value={form.phone}
             onChange={update('phone')}
-            className="w-full rounded border p-2"
+            className={inputClass('phone')}
           />
           {renderErrors('phone')}
         </div>
         <div>
+          <label htmlFor="email" className="label">{t('auth.email')}</label>
           <input
+            id="email"
             type="email"
             required
-            placeholder="Email"
+            autoComplete="email"
+            placeholder="you@example.com"
             value={form.email}
             onChange={update('email')}
-            className="w-full rounded border p-2"
+            className={inputClass('email')}
           />
           {renderErrors('email')}
         </div>
         <div>
+          <label htmlFor="password" className="label">{t('auth.password')}</label>
           <input
+            id="password"
             type="password"
             required
-            placeholder="Password"
+            autoComplete="new-password"
             value={form.password}
             onChange={update('password')}
-            className="w-full rounded border p-2"
+            className={inputClass('password')}
           />
           {renderErrors('password')}
         </div>
 
-        {error && <p className="text-red-600">{error}</p>}
+        {error && <p role="alert" className="alert-error">{t(error)}</p>}
 
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded bg-black p-2 text-white disabled:opacity-50"
-        >
-          {submitting ? 'Creating account...' : 'Register'}
+        <button type="submit" disabled={submitting} className="btn btn-primary btn-lg w-full">
+          {submitting ? t('register.submitting') : t('register.submit')}
         </button>
       </form>
-      <p className="mt-4 text-sm">
-        Already have an account? <Link to="/login" className="underline">Log in</Link>
-      </p>
-    </div>
+    </AuthCard>
   )
 }

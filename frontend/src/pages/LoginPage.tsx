@@ -3,13 +3,17 @@ import { Link, useNavigate } from 'react-router-dom'
 
 import { ApiError } from '../api/client'
 import { useAuth } from '../auth/AuthContext'
+import { AuthCard } from '../components/ui'
+import { useI18n } from '../i18n/context'
+import type { TranslationKey } from '../i18n/translations'
 
 export default function LoginPage() {
   const { login } = useAuth()
+  const { t } = useI18n()
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
+  const [error, setError] = useState<TranslationKey | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
   async function handleSubmit(e: FormEvent) {
@@ -21,9 +25,9 @@ export default function LoginPage() {
       navigate('/')
     } catch (err) {
       if (err instanceof ApiError && err.status === 429) {
-        setError('Too many attempts. Try again in a minute.')
+        setError('auth.tooMany')
       } else {
-        setError('Invalid email or password')
+        setError('login.invalid')
       }
     } finally {
       setSubmitting(false)
@@ -31,37 +35,50 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-sm p-8">
-      <h1 className="mb-6 text-3xl font-bold">Log in</h1>
+    <AuthCard
+      title={t('login.title')}
+      subtitle={t('login.subtitle')}
+      footer={
+        <>
+          {t('login.noAccount')}{' '}
+          <Link to="/register" className="font-semibold text-brass-400 hover:text-brass-300">
+            {t('nav.register')}
+          </Link>
+        </>
+      }
+    >
       <form onSubmit={handleSubmit} className="space-y-4">
-        <input
-          type="email"
-          required
-          placeholder="Email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded border p-2"
-        />
-        <input
-          type="password"
-          required
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded border p-2"
-        />
-        {error && <p className="text-red-600">{error}</p>}
-        <button
-          type="submit"
-          disabled={submitting}
-          className="w-full rounded bg-black p-2 text-white disabled:opacity-50"
-        >
-          {submitting ? 'Logging in...' : 'Log in'}
+        <div>
+          <label htmlFor="email" className="label">{t('auth.email')}</label>
+          <input
+            id="email"
+            type="email"
+            required
+            autoComplete="email"
+            placeholder="you@example.com"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            className="input"
+          />
+        </div>
+        <div>
+          <label htmlFor="password" className="label">{t('auth.password')}</label>
+          <input
+            id="password"
+            type="password"
+            required
+            autoComplete="current-password"
+            placeholder="••••••••"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            className="input"
+          />
+        </div>
+        {error && <p role="alert" className="alert-error">{t(error)}</p>}
+        <button type="submit" disabled={submitting} className="btn btn-primary btn-lg w-full">
+          {submitting ? t('login.submitting') : t('login.submit')}
         </button>
       </form>
-      <p className="mt-4 text-sm">
-        No account? <Link to="/register" className="underline">Register</Link>
-      </p>
-    </div>
+    </AuthCard>
   )
 }

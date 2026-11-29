@@ -2,11 +2,14 @@ import { useEffect, useState } from 'react'
 
 import { errorText } from '../api/errors'
 import { addWorkingHours, deleteWorkingHours, getWorkingHours } from '../api/master'
+import { ErrorAlert, Icon, PageHeader, SkeletonList } from '../components/ui'
+import { useI18n } from '../i18n/context'
 import type { WorkingHours } from '../types'
 
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
+const WEEKDAYS = [0, 1, 2, 3, 4, 5, 6]
 
 export default function MasterHoursPage() {
+  const { t, weekdayName } = useI18n()
   const [hours, setHours] = useState<WorkingHours[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -15,19 +18,20 @@ export default function MasterHoursPage() {
   useEffect(() => {
     getWorkingHours()
       .then(setHours)
-      .catch(() => setError('Failed to load working hours'))
+      .catch(() => setError(t('hours.loadError')))
       .finally(() => setLoading(false))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once
   }, [])
 
-function setDraft(day: number, field: 'start' | 'end', value: string) {
-  setDrafts((prev) => {
-    const current = prev[day] ?? { start: '', end: '' }
-    return {
-      ...prev,
-      [day]: { ...current, [field]: value },
-    }
-  })
-}
+  function setDraft(day: number, field: 'start' | 'end', value: string) {
+    setDrafts((prev) => {
+      const current = prev[day] ?? { start: '', end: '' }
+      return {
+        ...prev,
+        [day]: { ...current, [field]: value },
+      }
+    })
+  }
 
   async function handleAdd(day: number) {
     const draft = drafts[day]
@@ -42,7 +46,7 @@ function setDraft(day: number, field: 'start' | 'end', value: string) {
       setHours((prev) => [...prev, created])
       setDrafts((prev) => ({ ...prev, [day]: { start: '', end: '' } }))
     } catch (err) {
-      setError(`${DAYS[day]}: ${errorText(err)}`)
+      setError(`${weekdayName(day)}: ${errorText(err)}`)
     }
   }
 
@@ -56,66 +60,86 @@ function setDraft(day: number, field: 'start' | 'end', value: string) {
     }
   }
 
-  if (loading) return <p className="p-8">Loading...</p>
-
   return (
-    <div className="mx-auto max-w-3xl p-8">
-      <h1 className="mb-6 text-3xl font-bold">Working hours</h1>
-      {error && <p className="mb-4 text-red-600">{error}</p>}
+    <div className="page-narrow">
+      <PageHeader
+        eyebrow={t('nav.masterArea')}
+        title={t('nav.workingHours')}
+        subtitle={t('hours.subtitle')}
+      />
+      {error && <ErrorAlert>{error}</ErrorAlert>}
 
-      <div className="space-y-4">
-        {DAYS.map((name, day) => {
-          const dayHours = hours
-            .filter((h) => h.weekday === day)
-            .sort((a, b) => a.start_time.localeCompare(b.start_time))
-          const draft = drafts[day] ?? { start: '', end: '' }
+      {loading ? (
+        <SkeletonList count={7} className="h-20" />
+      ) : (
+        <div className="card divide-y divide-ink-700 overflow-hidden">
+          {WEEKDAYS.map((day) => {
+            const name = weekdayName(day)
+            const dayHours = hours
+              .filter((h) => h.weekday === day)
+              .sort((a, b) => a.start_time.localeCompare(b.start_time))
+            const draft = drafts[day] ?? { start: '', end: '' }
 
-          return (
-            <div key={day} className="rounded-lg border p-4">
-              <h2 className="mb-2 font-semibold">{name}</h2>
+            return (
+              <div key={day} className="flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-5">
+                <div className="flex items-center gap-3 sm:w-32 sm:shrink-0">
+                  <span
+                    className={`h-2 w-2 rounded-full ${dayHours.length ? 'bg-emerald-400' : 'bg-ink-600'}`}
+                  />
+                  <h2 className="font-semibold">{name}</h2>
+                </div>
 
-              {dayHours.length === 0 ? (
-                <p className="mb-2 text-sm text-gray-500">Day off</p>
-              ) : (
-                <ul className="mb-2 space-y-1">
-                  {dayHours.map((h) => (
-                    <li key={h.id} className="flex items-center gap-3">
-                      <span>
-                        {h.start_time.slice(0, 5)}-{h.end_time.slice(0, 5)}
-                      </span>
-                      <button
-                        onClick={() => handleDelete(h.id)}
-                        className="text-sm text-red-600 underline"
+                <div className="flex flex-1 flex-wrap items-center gap-2">
+                  {dayHours.length === 0 ? (
+                    <span className="text-sm text-ink-400">{t('hours.dayOff')}</span>
+                  ) : (
+                    dayHours.map((h) => (
+                      <span
+                        key={h.id}
+                        className="inline-flex items-center gap-1 rounded-lg border border-brass-500/30 bg-brass-500/10 py-1 pr-1 pl-3 text-sm text-brass-300 tabular-nums"
                       >
-                        Delete
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
+                        {h.start_time.slice(0, 5)}–{h.end_time.slice(0, 5)}
+                        <button
+                          onClick={() => handleDelete(h.id)}
+                          className="rounded-md p-1 text-brass-300/70 transition hover:bg-red-500/20 hover:text-red-300"
+                          aria-label={t('hours.delete', { range: `${h.start_time.slice(0, 5)}–${h.end_time.slice(0, 5)}` })}
+                        >
+                          <Icon name="close" className="h-3.5 w-3.5" />
+                        </button>
+                      </span>
+                    ))
+                  )}
+                </div>
 
-              <div className="flex items-center gap-2">
-                <input
-                  type="time"
-                  value={draft.start}
-                  onChange={(e) => setDraft(day, 'start', e.target.value)}
-                  className="rounded border p-1"
-                />
-                <span>-</span>
-                <input
-                  type="time"
-                  value={draft.end}
-                  onChange={(e) => setDraft(day, 'end', e.target.value)}
-                  className="rounded border p-1"
-                />
-                <button onClick={() => handleAdd(day)} className="rounded border px-3 py-1 hover:bg-gray-100">
-                  Add
-                </button>
+                <div className="flex items-center gap-2">
+                  <input
+                    type="time"
+                    value={draft.start}
+                    onChange={(e) => setDraft(day, 'start', e.target.value)}
+                    className="input w-auto px-3 py-2"
+                    aria-label={t('hours.start', { day: name })}
+                  />
+                  <span className="text-ink-400">–</span>
+                  <input
+                    type="time"
+                    value={draft.end}
+                    onChange={(e) => setDraft(day, 'end', e.target.value)}
+                    className="input w-auto px-3 py-2"
+                    aria-label={t('hours.end', { day: name })}
+                  />
+                  <button
+                    onClick={() => handleAdd(day)}
+                    className="btn btn-secondary px-3 py-2"
+                    aria-label={t('hours.add', { day: name })}
+                  >
+                    <Icon name="plus" className="h-4 w-4" />
+                  </button>
+                </div>
               </div>
-            </div>
-          )
-        })}
-      </div>
+            )
+          })}
+        </div>
+      )}
     </div>
   )
 }

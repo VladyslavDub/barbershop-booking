@@ -2,11 +2,14 @@ import { useEffect, useState, type FormEvent } from 'react'
 
 import { createAdminService, getAdminServices, updateAdminService } from '../../api/admin'
 import { errorText } from '../../api/errors'
+import { EmptyState, ErrorAlert, Icon, PageHeader, SkeletonList } from '../../components/ui'
+import { useI18n } from '../../i18n/context'
 import type { AdminService } from '../../types'
 
 const EMPTY_FORM = { name: '', description: '', price: '', duration: '' }
 
 export default function AdminServicesPage() {
+  const { t, formatPrice } = useI18n()
   const [services, setServices] = useState<AdminService[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -16,8 +19,9 @@ export default function AdminServicesPage() {
   useEffect(() => {
     getAdminServices()
       .then(setServices)
-      .catch(() => setError('Failed to load services'))
+      .catch(() => setError(t('adminServices.loadError')))
       .finally(() => setLoading(false))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once
   }, [])
 
   function update(field: keyof typeof EMPTY_FORM) {
@@ -55,80 +59,93 @@ export default function AdminServicesPage() {
     }
   }
 
-  if (loading) return <p className="p-8">Loading...</p>
-
   return (
-    <div className="mx-auto max-w-3xl p-8">
-      <h1 className="mb-6 text-3xl font-bold">Services</h1>
+    <div className="page">
+      <PageHeader eyebrow={t('nav.adminPanel')} title={t('nav.services')} subtitle={t('adminServices.subtitle')} />
 
-      <form onSubmit={handleCreate} className="mb-8 grid grid-cols-2 gap-3 rounded-lg border p-4">
-        <input
-          required
-          placeholder="Name"
-          value={form.name}
-          onChange={update('name')}
-          className="rounded border p-2"
-        />
-        <input
-          placeholder="Description"
-          value={form.description}
-          onChange={update('description')}
-          className="rounded border p-2"
-        />
-        <input
-          required
-          type="number"
-          step="0.01"
-          placeholder="Price"
-          value={form.price}
-          onChange={update('price')}
-          className="rounded border p-2"
-        />
-        <input
-          required
-          type="number"
-          min="1"
-          placeholder="Duration (min)"
-          value={form.duration}
-          onChange={update('duration')}
-          className="rounded border p-2"
-        />
-        <button
-          type="submit"
-          disabled={submitting}
-          className="col-span-2 rounded bg-black p-2 text-white disabled:opacity-50"
-        >
-          {submitting ? 'Creating...' : 'Create service'}
-        </button>
-      </form>
-
-      {error && <p className="mb-4 text-red-600">{error}</p>}
-
-      <ul className="space-y-3">
-        {services.map((s) => (
-          <li
-            key={s.id}
-            className={`flex items-center justify-between rounded-lg border p-4 ${
-              s.is_active ? '' : 'opacity-50'
-            }`}
-          >
+      <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
+        <form onSubmit={handleCreate} className="card space-y-4 p-6 lg:sticky lg:top-36 lg:self-start">
+          <h2 className="font-semibold">{t('adminServices.new')}</h2>
+          <div>
+            <label htmlFor="svc-name" className="label">{t('adminServices.name')}</label>
+            <input id="svc-name" required value={form.name} onChange={update('name')} className="input" />
+          </div>
+          <div>
+            <label htmlFor="svc-desc" className="label">{t('adminServices.description')}</label>
+            <input id="svc-desc" value={form.description} onChange={update('description')} className="input" />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
             <div>
-              <p className="font-semibold">{s.name}</p>
-              {s.description && <p className="text-sm text-gray-500">{s.description}</p>}
-              <p className="text-sm">
-                {s.price} · {s.duration_minutes} min
-                {!s.is_active && <span className="ml-2 uppercase">disabled</span>}
-              </p>
+              <label htmlFor="svc-price" className="label">{t('adminServices.price')}</label>
+              <input
+                id="svc-price"
+                required
+                type="number"
+                step="0.01"
+                value={form.price}
+                onChange={update('price')}
+                className="input"
+              />
             </div>
-            <button
-              onClick={() => handleToggle(s)}
-              className="rounded border px-3 py-1 hover:bg-gray-100"
-            >
-              {s.is_active ? 'Disable' : 'Enable'}
-            </button>
-          </li>
-        ))}
-      </ul>
+            <div>
+              <label htmlFor="svc-dur" className="label">{t('adminServices.duration')}</label>
+              <input
+                id="svc-dur"
+                required
+                type="number"
+                min="1"
+                value={form.duration}
+                onChange={update('duration')}
+                className="input"
+              />
+            </div>
+          </div>
+          <button type="submit" disabled={submitting} className="btn btn-primary w-full">
+            <Icon name="plus" className="h-4 w-4" />
+            {submitting ? t('common.creating') : t('adminServices.create')}
+          </button>
+        </form>
+
+        <div>
+          {error && <ErrorAlert>{error}</ErrorAlert>}
+          {loading ? (
+            <SkeletonList count={4} className="h-20" />
+          ) : services.length === 0 ? (
+            <EmptyState title={t('adminServices.empty')} hint={t('adminServices.emptyHint')} />
+          ) : (
+            <ul className="card divide-y divide-ink-700 overflow-hidden">
+              {services.map((s) => (
+                <li
+                  key={s.id}
+                  className={`flex flex-col gap-3 p-5 transition hover:bg-ink-850 sm:flex-row sm:items-center sm:justify-between ${
+                    s.is_active ? '' : 'opacity-60'
+                  }`}
+                >
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="font-semibold">{s.name}</p>
+                      {!s.is_active && <span className="badge border-ink-600 text-ink-400">{t('common.disabled')}</span>}
+                    </div>
+                    {s.description && <p className="mt-0.5 text-sm text-ink-400">{s.description}</p>}
+                    <p className="mt-1.5 flex items-center gap-3 text-sm">
+                      <span className="font-display font-bold whitespace-nowrap text-brass-400">{formatPrice(s.price)}</span>
+                      <span className="flex items-center gap-1 text-ink-400">
+                        <Icon name="clock" className="h-3.5 w-3.5" /> {t('common.min', { n: s.duration_minutes })}
+                      </span>
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => handleToggle(s)}
+                    className={`btn btn-sm self-start sm:self-center ${s.is_active ? 'btn-secondary' : 'btn-primary'}`}
+                  >
+                    {s.is_active ? t('common.disable') : t('common.enable')}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
     </div>
   )
 }

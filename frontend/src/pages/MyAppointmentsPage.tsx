@@ -1,18 +1,14 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 
 import { cancelAppointment, getMyAppointments } from '../api/bookings'
 import { ApiError } from '../api/client'
+import { EmptyState, ErrorAlert, Icon, PageHeader, SkeletonList, StatusBadge } from '../components/ui'
+import { useI18n } from '../i18n/context'
 import type { Appointment } from '../types'
 
-function formatDateTime(iso: string) {
-  return new Date(iso).toLocaleString('uk-UA', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-    timeZone: 'Europe/Kyiv',
-  })
-}
-
 export default function MyAppointmentsPage() {
+  const { t, formatPrice, formatDate } = useI18n()
   const [appointments, setAppointments] = useState<Appointment[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -20,8 +16,9 @@ export default function MyAppointmentsPage() {
   useEffect(() => {
     getMyAppointments()
       .then(setAppointments)
-      .catch(() => setError('Failed to load appointments'))
+      .catch(() => setError(t('appointments.loadError')))
       .finally(() => setLoading(false))
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- load once
   }, [])
 
   async function handleCancel(id: number) {
@@ -34,37 +31,51 @@ export default function MyAppointmentsPage() {
         err instanceof ApiError
           ? (err.data as { detail?: string } | null)?.detail
           : undefined
-      setError(detail ?? 'Could not cancel appointment')
+      setError(detail ?? t('appointments.cancelError'))
     }
   }
 
-  if (loading) return <p className="p-8">Loading...</p>
-
   return (
-    <div className="mx-auto max-w-3xl p-8">
-      <h1 className="mb-6 text-3xl font-bold">My appointments</h1>
-      {error && <p className="mb-4 text-red-600">{error}</p>}
-      {appointments.length === 0 ? (
-        <p className="text-gray-500">No appointments yet</p>
+    <div className="page-narrow">
+      <PageHeader
+        eyebrow={t('nav.myAccount')}
+        title={t('appointments.title')}
+        actions={
+          <Link to="/book" className="btn btn-primary">
+            <Icon name="plus" className="h-4 w-4" /> {t('appointments.new')}
+          </Link>
+        }
+      />
+      {error && <ErrorAlert>{error}</ErrorAlert>}
+      {loading ? (
+        <SkeletonList />
+      ) : appointments.length === 0 ? (
+        <EmptyState title={t('appointments.empty')} hint={t('appointments.emptyHint')} />
       ) : (
         <ul className="space-y-3">
           {appointments.map((a) => (
-            <li key={a.id} className="flex items-center justify-between rounded-lg border p-4">
-              <div>
-                <p className="font-semibold">{a.service_name}</p>
-                <p className="text-gray-500">
-                  {a.master_name} · {formatDateTime(a.start_datetime)}
-                </p>
-                <p className="text-sm">
-                  {a.price_at_booking} · <span className="uppercase">{a.status}</span>
-                </p>
+            <li
+              key={a.id}
+              className="card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between"
+            >
+              <div className="flex items-start gap-4">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-brass-500/30 bg-brass-500/10 text-brass-400">
+                  <Icon name="calendar" />
+                </span>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="font-semibold">{a.service_name}</p>
+                    <StatusBadge status={a.status} />
+                  </div>
+                  <p className="mt-1 text-sm text-ink-400">
+                    {a.master_name} · {formatDate(a.start_datetime, { dateStyle: 'medium', timeStyle: 'short' })}
+                  </p>
+                  <p className="mt-1 font-display font-bold text-brass-400">{formatPrice(a.price_at_booking)}</p>
+                </div>
               </div>
               {a.status === 'confirmed' && (
-                <button
-                  onClick={() => handleCancel(a.id)}
-                  className="rounded border px-3 py-1 hover:bg-gray-100"
-                >
-                  Cancel
+                <button onClick={() => handleCancel(a.id)} className="btn btn-danger btn-sm self-start sm:self-center">
+                  {t('appointments.cancel')}
                 </button>
               )}
             </li>
