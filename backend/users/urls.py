@@ -1,14 +1,23 @@
 from django.urls import include, path
-from rest_framework.authtoken.views import obtain_auth_token
 from rest_framework.routers import DefaultRouter
 
-from .views import AdminClientViewSet, RegisterView
+from .views import (
+    AdminClientViewSet,
+    CsrfView,
+    LoginView,
+    LogoutView,
+    MeView,
+    RegisterView,
+)
 
 router = DefaultRouter()
 router.register("admin/clients", AdminClientViewSet, basename="admin-client")
 
 urlpatterns = [
+    path("auth/csrf/", CsrfView.as_view(), name="csrf"),
     path("auth/register/", RegisterView.as_view(), name="register"),
-    path("auth/login/", obtain_auth_token, name="login"),
+    path("auth/login/", LoginView.as_view(), name="login"),
+    path("auth/logout/", LogoutView.as_view(), name="logout"),
+    path("auth/me/", MeView.as_view(), name="me"),
     path("", include(router.urls)),
 ]

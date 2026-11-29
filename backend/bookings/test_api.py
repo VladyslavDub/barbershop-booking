@@ -13,7 +13,7 @@ def payload(master, service, start):
 
 def test_create_requires_authentication(api, master, service, at):
     response = api.post("/api/appointments/", payload(master, service, at(10)), format="json")
-    assert response.status_code == 401
+    assert response.status_code == 403
 
 
 def test_master_cannot_create_appointment(api, master, service, monday_hours, at):

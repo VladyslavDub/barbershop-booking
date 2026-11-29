@@ -20,3 +20,15 @@ class AdminClientSerializer(serializers.ModelSerializer):
         model = User
         fields = ["id", "email", "first_name", "last_name", "phone", "is_active", "date_joined", "appointments_count"]  # noqa: RUF012
         read_only_fields = ["id", "email", "first_name", "last_name", "phone", "date_joined", "appointments_count"]  # noqa: RUF012
+
+
+class UserSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = User
+        fields = ["id", "email", "first_name", "last_name", "phone", "role"]  # noqa: RUF012
+        read_only_fields = fields
+
+
+class LoginSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    password = serializers.CharField(write_only=True)
