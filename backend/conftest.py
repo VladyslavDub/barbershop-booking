@@ -2,11 +2,17 @@ from datetime import datetime, time
 
 import pytest
 from catalog.models import MasterProfile, Service
+from django.core.cache import cache
 from django.utils import timezone
 from rest_framework.test import APIClient
 from scheduling.models import WorkingHours
 from users.models import User
 
+
+@pytest.fixture(autouse=True)
+def clear_cache():
+    """Clear cache before each test to avoid interference."""
+    cache.clear()
 
 @pytest.fixture
 def master(db):
