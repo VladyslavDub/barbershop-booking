@@ -62,3 +62,7 @@ export interface DashboardStats {
   top_services: {name: string, count: number}[]
   top_masters: {name: string, count: number}[]
 }
+
+export interface AdminService extends Service {
+  is_active: boolean
+}
