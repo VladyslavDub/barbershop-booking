@@ -21,6 +21,12 @@ class MasterSerializer(serializers.ModelSerializer):
         model = MasterProfile
         fields = ["id", "first_name", "last_name", "bio", "photo", "services"]  # noqa: RUF012
 
+class AdminMasterSerializer(MasterSerializer):
+    email = serializers.EmailField(source="user.email", read_only=True)
+
+    class Meta(MasterSerializer.Meta):
+        fields = [*MasterSerializer.Meta.fields, "email", "is_active"]  # noqa: RUF012
+
 
 class AdminServiceSerializer(serializers.ModelSerializer):
     class Meta:
@@ -75,9 +81,3 @@ class AdminMasterUpdateSerializer(serializers.ModelSerializer):
         model = MasterProfile
         fields = ["bio", "photo", "services", "is_active"]  # noqa: RUF012
 
-
-class AdminMasterSerializer(MasterSerializer):
-    email = serializers.EmailField(source="user.email", read_only=True)
-
-    class Meta(MasterSerializer.Meta):
-        fields = [*MasterSerializer.Meta.fields, "email", "is_active"]  # noqa: RUF012

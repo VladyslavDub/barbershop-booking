@@ -49,3 +49,13 @@ def test_admin_creates_master_with_profile(api, admin_user, service):
         format="json",
     )
     assert response.status_code == 201
+
+def test_admin_masters_list_exposes_is_active_and_email(api, admin_user, master):
+    api.force_authenticate(user=admin_user)
+
+    response = api.get("/api/admin/masters/")
+
+    assert response.status_code == 200
+    row = response.data[0]
+    assert row["is_active"] is True
+    assert row["email"] == master.user.email

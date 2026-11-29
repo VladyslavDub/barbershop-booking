@@ -6,6 +6,7 @@ from users.permissions import IsAdminRole
 from .models import MasterProfile, Service
 from .serializers import (
     AdminMasterCreateSerializer,
+    AdminMasterSerializer,
     AdminMasterUpdateSerializer,
     AdminServiceSerializer,
     MasterSerializer,
@@ -61,13 +62,13 @@ class AdminMasterViewSet(
             return AdminMasterCreateSerializer
         if self.action in ("update", "partial_update"):
             return AdminMasterUpdateSerializer
-        return MasterSerializer
+        return AdminMasterSerializer   # було MasterSerializer
 
     def create(self, request, *args, **kwargs):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         profile = serializer.save()
-        return Response(MasterSerializer(profile).data, status=status.HTTP_201_CREATED)
+        return Response(AdminMasterSerializer(profile).data, status=status.HTTP_201_CREATED)
 
     def destroy(self, request, *args, **kwargs):
         profile = self.get_object()
