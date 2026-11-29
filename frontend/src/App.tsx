@@ -10,6 +10,7 @@ import MastersPage from './pages/MastersPage'
 import MyAppointmentsPage from './pages/MyAppointmentsPage'
 import RegisterPage from './pages/RegisterPage'
 import ServicesPage from './pages/ServicesPage'
+import AdminDashboardPage from './pages/admin/AdminDashboardPage'
 
 function App() {
   return (
@@ -28,6 +29,10 @@ function App() {
         <Route element={<RequireAuth roles={['master']} />}>
           <Route path="/master/schedule" element={<MasterSchedulePage />} />
           <Route path="/master/hours" element={<MasterHoursPage />} />
+        </Route>
+
+        <Route element={<RequireAuth roles={['admin']} />}>
+          <Route path="/admin/dashboard" element={<AdminDashboardPage />} />
         </Route>
       </Route>
     </Routes>
