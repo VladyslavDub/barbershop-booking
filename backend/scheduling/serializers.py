@@ -1,3 +1,4 @@
+from catalog.models import MasterProfile
 from rest_framework import serializers
 
 from .models import WorkingHours
@@ -15,7 +16,9 @@ class WorkingHoursSerializer(serializers.ModelSerializer):
         if start is not None and end is not None and end <= start:
             raise serializers.ValidationError("End time must be after start time.")
 
-        master = self.context["request"].user.master_profile
+        master = MasterProfile.objects.filter(user=self.context["request"].user).first()
+        if master is None:
+            raise serializers.ValidationError("Master profile does not exist")
         weekday = attrs.get("weekday", getattr(self.instance, "weekday", None))
 
         overlapping = WorkingHours.objects.filter(

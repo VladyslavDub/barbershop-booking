@@ -55,7 +55,7 @@ class MyWorkingHoursListCreateView(generics.ListCreateAPIView):
         return WorkingHours.objects.filter(master__user=self.request.user)
 
     def perform_create(self, serializer):
-        profile = getattr(self.request.user, "master_profile", None)
+        profile = MasterProfile.objects.filter(user=self.request.user).first()
         if profile is None:
             raise ValidationError("Master profile does not exist")
         serializer.save(master=profile)
