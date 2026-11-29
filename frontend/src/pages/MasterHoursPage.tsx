@@ -1,20 +1,10 @@
 import { useEffect, useState } from 'react'
 
-import { ApiError } from '../api/client'
+import { errorText } from '../api/errors'
 import { addWorkingHours, deleteWorkingHours, getWorkingHours } from '../api/master'
 import type { WorkingHours } from '../types'
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
-
-function errorText(err: unknown): string {
-  if (err instanceof ApiError && err.data && typeof err.data === 'object') {
-    const data = err.data as Record<string, unknown>
-    const first = Object.values(data)[0]
-    if (Array.isArray(first)) return String(first[0])
-    if (typeof first === 'string') return first
-  }
-  return 'Something went wrong'
-}
 
 export default function MasterHoursPage() {
   const [hours, setHours] = useState<WorkingHours[]>([])
