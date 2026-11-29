@@ -1,5 +1,5 @@
 import { apiGet, apiPost, apiRequest } from './client'
-import type { AdminService, DashboardStats } from '../types'
+import type { AdminMaster, AdminService, DashboardStats } from '../types'
 
 export function getDashboard(dateFrom: string, dateTo: string) {
   return apiGet<DashboardStats>(`/admin/dashboard/?date_from=${dateFrom}&date_to=${dateTo}`)
@@ -20,6 +20,29 @@ export function createAdminService(data: {
 
 export function updateAdminService(id: number, data: Partial<AdminService>) {
   return apiRequest<AdminService>(`/admin/services/${id}/`, {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  })
+}
+
+export function getAdminMasters() {
+  return apiGet<AdminMaster[]>('/admin/masters/')
+}
+
+export function createAdminMaster(data: {
+  email: string
+  password: string
+  first_name: string
+  last_name: string
+  phone: string
+  bio: string
+  services: number[]
+}) {
+  return apiPost<AdminMaster>('/admin/masters/', data)
+}
+
+export function updateAdminMaster(id: number, data: { is_active: boolean }) {
+  return apiRequest<AdminMaster>(`/admin/masters/${id}/`, {
     method: 'PATCH',
     body: JSON.stringify(data),
   })

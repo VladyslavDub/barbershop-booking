@@ -66,3 +66,8 @@ export interface DashboardStats {
 export interface AdminService extends Service {
   is_active: boolean
 }
+
+export interface AdminMaster extends Master {
+  email: string
+  is_active: boolean
+}
