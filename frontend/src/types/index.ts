@@ -14,3 +14,12 @@ export interface Master {
   photo: string | null
   services: Service[]
 }
+
+export interface User {
+  id: number
+  email: string
+  first_name: string
+  last_name: string
+  phone: string
+  role: 'client' | 'master' | 'admin'
+}
