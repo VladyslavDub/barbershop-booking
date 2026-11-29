@@ -1,7 +1,8 @@
-from datetime import date, timezone
+from datetime import date
 
 from catalog.models import MasterProfile, Service
 from django.shortcuts import get_object_or_404
+from django.utils import timezone
 from rest_framework import generics, status
 from rest_framework.exceptions import ValidationError
 from rest_framework.permissions import IsAuthenticated

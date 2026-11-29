@@ -23,3 +23,15 @@ export interface User {
   phone: string
   role: 'client' | 'master' | 'admin'
 }
+
+export interface Appointment {
+  id: number
+  master: number
+  master_name: string
+  service: number
+  service_name: string
+  start_datetime: string
+  end_datetime: string
+  status: 'confirmed' | 'completed' | 'cancelled' | 'no_show'
+  price_at_booking: string
+}

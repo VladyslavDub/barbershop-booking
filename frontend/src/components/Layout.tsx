@@ -11,6 +11,7 @@ export default function Layout() {
         <nav className="mx-auto flex max-w-3xl items-center gap-6 p-4">
           <Link to="/" className="font-bold">Barbershop</Link>
           <Link to="/masters">Masters</Link>
+          <Link to="/book">Book</Link>
           <div className="ml-auto flex items-center gap-4">
             {!loading && (user ? (
               <>
