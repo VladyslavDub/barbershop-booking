@@ -8,6 +8,7 @@ interface AuthContextValue {
   user: User | null
   loading: boolean
   login: (email: string, password: string) => Promise<void>
+  demoLogin: (role: authApi.DemoRole) => Promise<void>
   register: (data: Parameters<typeof authApi.register>[0]) => Promise<void>
   logout: () => Promise<void>
 }
@@ -30,6 +31,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     user,
     loading,
     login: async (email, password) => setUser(await authApi.login(email, password)),
+    demoLogin: async (role) => setUser(await authApi.demoLogin(role)),
     register: async (data) => setUser(await authApi.register(data)),
     logout: async () => {
       await authApi.logout()

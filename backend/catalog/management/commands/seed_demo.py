@@ -13,6 +13,16 @@ from catalog.models import MasterProfile, Service
 PASSWORD = "DemoPass123!"
 DEMO_DOMAIN = "@demo.com"
 
+# Shop owner account for the admin panel demo.
+ADMIN = ("owner@demo.com", "Olena", "Owner")
+
+# Accounts used by the one-click demo login (see users.views.DemoLoginView).
+DEMO_LOGINS = {
+    "client": "anna@demo.com",
+    "master": "ivan.master@demo.com",
+    "admin": ADMIN[0],
+}
+
 SERVICES = [
     ("Men's haircut", "Classic scissors or clipper cut", 400, 30),
     ("Beard trim", "Shaping and trimming", 250, 20),
@@ -47,24 +57,33 @@ class Command(BaseCommand):
             action="store_true",
             help="Delete demo data (users with @demo.com emails) instead of creating it",
         )
+        parser.add_argument(
+            "--reset",
+            action="store_true",
+            help="Delete demo data and create it again (fresh dates, undo visitors' changes)",
+        )
 
     @transaction.atomic
     def handle(self, *args, **options):
-        if options["clear"]:
+        if options["clear"] or options["reset"]:
             self._clear()
-            return
+            if options["clear"]:
+                return
 
         random.seed(42)
 
         services = self._create_services()
         masters = self._create_masters(services)
         clients = self._create_clients()
+        self._create_admin()
 
         if not Appointment.objects.filter(client__in=clients).exists():
             self._create_appointments(masters, clients)
 
         self.stdout.write(self.style.SUCCESS("Demo data ready."))
-        self.stdout.write(f"Masters: *.master{DEMO_DOMAIN}, clients: *{DEMO_DOMAIN}, password: {PASSWORD}")
+        self.stdout.write(
+            f"Owner: {ADMIN[0]}, masters: *.master{DEMO_DOMAIN}, clients: *{DEMO_DOMAIN}, password: {PASSWORD}"
+        )
 
     # ---------- create ----------
 
@@ -131,6 +150,17 @@ class Command(BaseCommand):
                 user.save()
             clients.append(user)
         return clients
+
+    def _create_admin(self):
+        email, first, last = ADMIN
+        user, created = User.objects.get_or_create(
+            email=email,
+            defaults={"first_name": first, "last_name": last, "role": User.Role.ADMIN},
+        )
+        if created:
+            user.set_password(PASSWORD)
+            user.save()
+        return user
 
     def _create_appointments(self, masters, clients):
         tz = timezone.get_current_timezone()

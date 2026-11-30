@@ -1,0 +1,39 @@
+# Local run of the production setup: PostgreSQL + the app image.
+#   docker compose up --build            -> http://localhost:8000
+#   docker compose run --rm web pytest -q
+# Values below are for local use only; real secrets go into the hosting dashboard.
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: barbershop
+      POSTGRES_USER: barbershop
+      POSTGRES_PASSWORD: barbershop
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U barbershop -d barbershop"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      DATABASE_URL: postgres://barbershop:barbershop@db:5432/barbershop
+      SECRET_KEY: ${SECRET_KEY:-local-docker-only-secret-key}
+      DEBUG: "False"
+      ALLOWED_HOSTS: localhost,127.0.0.1
+      CSRF_TRUSTED_ORIGINS: http://localhost:8000,http://127.0.0.1:8000
+      # Plain HTTP locally; HTTPS redirect and secure cookies stay on in production.
+      SECURE_SSL_REDIRECT: "False"
+      DEMO_MODE: ${DEMO_MODE:-true}
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

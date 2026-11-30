@@ -1,0 +1,23 @@
+# Render Blueprint: one free web service built from the Dockerfile.
+# The database lives on Neon (free PostgreSQL); its connection string is
+# entered by hand in the Render dashboard as DATABASE_URL.
+services:
+  - type: web
+    name: barbershop-booking
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/services/
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: DEMO_MODE
+        value: "True"
+      - key: WEB_CONCURRENCY
+        value: "2"

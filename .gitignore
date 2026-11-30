@@ -7,3 +7,5 @@ db.sqlite3
 .idea/
 .vscode/
 backend/media/
+backend/staticfiles/
+backend/frontend_dist/

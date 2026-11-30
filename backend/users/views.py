@@ -1,3 +1,5 @@
+from catalog.management.commands.seed_demo import DEMO_LOGINS
+from django.conf import settings
 from django.contrib.auth import authenticate, login, logout
 from django.db.models import Count
 from django.utils.decorators import method_decorator
@@ -61,6 +63,41 @@ class LoginView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
         login(request, user)
+        return Response(UserSerializer(user).data)
+
+
+class DemoLoginView(APIView):
+    """One-click login into a seeded demo account. Works only with DEMO_MODE on.
+
+    GET tells the frontend whether to show the demo buttons;
+    POST {"role": "client" | "master" | "admin"} logs in as that demo user.
+    """
+
+    permission_classes = [AllowAny]  # noqa: RUF012
+    authentication_classes = []  # noqa: RUF012
+    throttle_classes = [ScopedRateThrottle]  # noqa: RUF012
+    throttle_scope = "login"  # noqa: RUF012
+
+    def get_throttles(self):
+        # Only logging in is rate limited; the status check is not.
+        return super().get_throttles() if self.request.method == "POST" else []
+
+    def get(self, request):
+        return Response({"enabled": settings.DEMO_MODE, "roles": list(DEMO_LOGINS)})
+
+    def post(self, request):
+        if not settings.DEMO_MODE:
+            return Response(status=status.HTTP_404_NOT_FOUND)
+        email = DEMO_LOGINS.get(request.data.get("role"))
+        if email is None:
+            return Response({"detail": "Unknown demo role"}, status=status.HTTP_400_BAD_REQUEST)
+        user = User.objects.filter(email=email, is_active=True).first()
+        if user is None:
+            return Response(
+                {"detail": "Demo data is not loaded"},
+                status=status.HTTP_503_SERVICE_UNAVAILABLE,
+            )
+        login(request, user, backend="django.contrib.auth.backends.ModelBackend")
         return Response(UserSerializer(user).data)
 
 
